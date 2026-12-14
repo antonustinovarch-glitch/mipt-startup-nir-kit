@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, build as builder, checks, llm, prompts
+from . import __version__, build as builder, checks, evidence, llm, mdparse, prompts
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -159,6 +159,48 @@ def cmd_similar(a):
     return 0
 
 
+def cmd_evidence(a):
+    authors = None
+    if a.role:
+        f = mdparse.fields(mdparse.load(a.role).body())
+        raw = f.get("аккаунты git, под которыми я коммичу", "") + "," + f.get("другие авторы в репозитории и их роль", "")
+        # «student-b — документы CustDev» → «student-b»: роль после тире и пояснение в скобках отбрасываем
+        names = (re.split(r"\s+[—–-]\s+|\s*\(", x)[0].strip() for x in re.split(r"[,;]", raw))
+        authors = {x for x in names if x and not mdparse.is_empty(x)}
+    host = project = None
+    if a.github:
+        host, project = "github", a.github
+    elif a.gitlab:
+        host, project = "gitlab", a.gitlab
+    if a.offline:
+        host, project = "none", None
+    if a.deadline:
+        try:
+            dt.date.fromisoformat(a.deadline)
+        except ValueError:
+            print(f"Ошибка: срок {a.deadline!r} — нужен формат ГГГГ-ММ-ДД", file=sys.stderr)
+            return 2
+    try:
+        data = evidence.build_pack(a.repo, a.out, deadline=a.deadline, host=host, project=project,
+                                   gitlab_host=a.gitlab_host, no_paths=a.no_paths, no_messages=a.no_messages,
+                                   bundle=a.bundle, authors=authors, version=__version__)
+    except RuntimeError as e:
+        print(f"Ошибка: {a.repo} — не удалось прочитать git-репозиторий ({e})", file=sys.stderr)
+        return 2
+    an = data["analysis"]
+    srv = data["server"]
+    print(f"Пакет собран: {a.out}")
+    print(f"Коммитов: {len(data['git']['commits'])}, авторов: {len(an['authors'])}, "
+          f"данные сервера: {'да (' + srv['host'] + ')' if srv else 'нет'}")
+    if srv and srv["errors"]:
+        print("Не удалось получить с сервера:", "; ".join(srv["errors"]))
+    print("Красные флаги:" if an["flags"] else "Красных флагов нет.")
+    for f in an["flags"]:
+        print(" -", f)
+    print("Перед отправкой откройте evidence.md и убедитесь, что в нём нет того, что нельзя показывать.")
+    return 0
+
+
 def cmd_providers(a):
     llm.load_dotenv()
     for name, cfg in llm.PROVIDERS.items():
@@ -223,6 +265,20 @@ def main(argv=None):
     s.add_argument("--out")
     s.add_argument("--reference-doc", help="pptx-шаблон оформления")
     s.set_defaults(fn=cmd_build)
+
+    s = sub.add_parser("evidence", help="пакет доказательств по репозиторию без раскрытия кода")
+    s.add_argument("repo", help="путь к локальному git-репозиторию")
+    s.add_argument("--out", default="evidence", help="папка пакета (по умолчанию ./evidence)")
+    s.add_argument("--deadline", help="срок сдачи, ГГГГ-ММ-ДД")
+    s.add_argument("--github", help="owner/repo — данные сервера GitHub (токен в GITHUB_TOKEN)")
+    s.add_argument("--gitlab", help="group/project — данные сервера GitLab (токен в GITLAB_TOKEN)")
+    s.add_argument("--gitlab-host", help="адрес своего GitLab, по умолчанию https://gitlab.com")
+    s.add_argument("--offline", action="store_true", help="не обращаться к серверу")
+    s.add_argument("--no-paths", action="store_true", help="скрыть пути файлов (только папка/*.расширение)")
+    s.add_argument("--no-messages", action="store_true", help="скрыть сообщения коммитов и названия PR/MR")
+    s.add_argument("--bundle", action="store_true", help="добавить repo.bundle — полный архив git (с кодом!)")
+    s.add_argument("--role", help="06_role.md — сверить авторов коммитов с заявленными аккаунтами")
+    s.set_defaults(fn=cmd_evidence)
 
     s = sub.add_parser("similar", help="совпадение текстов двух файлов или папок (P15)")
     s.add_argument("a")

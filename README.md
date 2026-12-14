@@ -37,7 +37,7 @@ python -m nirkit build my-project         # собрать презентаци�
 
 ## Работа без API-ключей
 
-Ядро работает без ключей: `init`, `check`, `build`, `similar`, `list` не обращаются к сети.
+Ядро работает без ключей: `init`, `check`, `build`, `similar`, `list` не обращаются к сети. `evidence` обращается к GitHub или GitLab, только если не указан `--offline`.
 
 Чтобы проверить материалы моделью без API, соберите промпт в файл и вставьте его в веб-чат (GigaChat, Алиса, DeepSeek):
 
@@ -82,6 +82,19 @@ python -m nirkit assist hypothesis-builder my-project --input "Сократит�
 | `assist <id> [dir]` | Запускает помощника через LLM | `--input`; `--out`; `--provider`; `--model`; `--extra` |
 | `build <dir>` | Собирает презентацию из разделов «На слайд» | `--deck team\|personal` (по умолчанию `team`); `--out` — путь без расширения; `--reference-doc шаблон.pptx` |
 | `similar <a> <b>` | Доля совпадающих фрагментов двух файлов или папок (P15) | — |
+| `evidence <repo>` | Пакет доказательств по репозиторию без кода: `evidence.json`, `evidence.md`, `MANIFEST.sha256` (P03, P19) | `--out` — папка (по умолчанию `./evidence`); `--deadline ГГГГ-ММ-ДД`; `--github owner/repo` или `--gitlab group/project` (токен в `GITHUB_TOKEN` / `GITLAB_TOKEN`); `--gitlab-host URL`; `--offline`; `--no-paths`; `--no-messages`; `--bundle` — добавить `repo.bundle` с кодом; `--role 06_role.md` — сверить авторов |
+
+## Если не хотите открывать репозиторий
+
+Лучшее подтверждение роли — доступ комиссии на чтение. Если открыть репозиторий нельзя (NDA, код работодателя, личные причины), соберите пакет доказательств. В нём хэши коммитов, авторы, даты, объём изменений и события сервера GitHub или GitLab. Кода в нём нет.
+
+```bash
+python -m nirkit evidence путь/к/репо --deadline 2026-11-15 --role my-project/06_role.md
+```
+
+На защите комиссия выбирает 2–3 хэша из пакета, и вы показываете их вживую: `git show <хэш> --stat`. Перед отправкой просмотрите `evidence.md`. Флаг `--bundle` добавляет архив с полным кодом — его передают только комиссии и закрыто.
+
+Как собрать пакет, создать токен только на чтение и чему пакет может и не может доказать — [docs/repo-evidence.md](docs/repo-evidence.md).
 
 ## Промпты
 
@@ -153,7 +166,7 @@ python -m nirkit assist hypothesis-builder my-project --input "Сократит�
 - [docs/hypothesis-guide.md](docs/hypothesis-guide.md) — гипотеза или требование, шаблон, дерево гипотез
 - [docs/llm-setup.md](docs/llm-setup.md) — подключение Yandex AI Studio, GigaChat, Cloud.ru, локальных моделей
 - [docs/presentation.md](docs/presentation.md) — как собирается презентация
-- [docs/for-supervisors.md](docs/for-supervisors.md) — для научных руководителей и экспертов
+- [docs/repo-evidence.md](docs/repo-evidence.md) — пакет доказательств по закрытому репозиторию
 - [CONTRIBUTING.md](CONTRIBUTING.md) — как добавить промпт или проверку
 
 ## Лицензия
