@@ -1,0 +1,62 @@
+name: Ошибка
+description: nirkit работает не так, как описано
+title: "[Ошибка] "
+labels: ["ошибка"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Не вставляйте секреты (ключи API, токены, пароли) и персональные данные респондентов.
+        Если ошибка в найденном секрете — укажите только тип и место, без значения.
+  - type: input
+    id: command
+    attributes:
+      label: Команда
+      description: Что вы запускали
+      placeholder: python -m nirkit check my-project
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Что произошло
+      description: Вывод команды или текст ошибки
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидали
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Как воспроизвести
+      description: Минимальный фрагмент файла проекта, на котором видна ошибка. Обезличьте его.
+  - type: input
+    id: version
+    attributes:
+      label: Версия nirkit и Python
+      placeholder: "nirkit 0.1.0, Python 3.12"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Операционная система
+      options:
+        - Windows
+        - macOS
+        - Linux
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Провайдер LLM (если ошибка в review или assist)
+      options:
+        - не используется
+        - yandex
+        - gigachat
+        - cloudru
+        - openai

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nirkit"
+version = "0.1.0"
+description = "Самопроверка материалов НИР и сборка презентации из markdown"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+nirkit = "nirkit.cli:main"
+
+[tool.setuptools]
+packages = ["nirkit"]

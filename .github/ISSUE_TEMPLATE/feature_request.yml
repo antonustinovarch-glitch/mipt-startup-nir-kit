@@ -1,0 +1,38 @@
+name: Предложение
+description: Новая проверка, промпт или улучшение
+title: "[Предложение] "
+labels: ["предложение"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую проблему решает
+      description: Что мешает при подготовке к защите. Если это типовая проблема из docs/problems.md — укажите код (P00–P24).
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Что предлагаете
+      options:
+        - проверка без ИИ (check)
+        - промпт-проверка (prompts/qg)
+        - помощник (prompts/assist)
+        - шаблон проекта
+        - сборка презентации
+        - подключение LLM
+        - документация
+        - другое
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Как это должно работать
+      description: Пример входа и ожидаемого результата. Без реальных проектов, имён и контактов.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Как вы решаете это сейчас

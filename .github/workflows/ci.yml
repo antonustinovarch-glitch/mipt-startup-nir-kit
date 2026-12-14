@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Тесты (unittest, без pandoc)
+        run: python -m unittest discover -s tests -v < /dev/null
+
+      - name: Самопроверка хорошего примера
+        run: python -m nirkit check examples/good --strict --today 2026-12-14
+
+      - name: Установка pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Сборка презентации из хорошего примера
+        run: |
+          python -m nirkit build examples/good --deck team
+          test -s examples/good/deck_team.md
+          test -s examples/good/deck_team.pptx
+
+      - name: Тесты сборки с pandoc
+        run: python -m unittest discover -s tests -p "test_build.py" -v < /dev/null

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Секреты и локальные настройки
+.env
+.env.*
+!.env.example
+kaggle.json
+*.pem
+
+# Результаты nirkit: собранные презентации, отчёты и разборы ИИ
+deck_*.md
+deck_*.pptx
+review/
+
+# Системные
+.DS_Store
+.idea/
+.vscode/
