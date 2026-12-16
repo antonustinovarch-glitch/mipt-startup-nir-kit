@@ -52,7 +52,7 @@ class LlmTest(unittest.TestCase):
         self.assertEqual(req.get_header("Authorization"), "Api-Key AQVN-fake")
         self.assertEqual(req.get_header("Openai-project"), "b1gfolder")
         body = json.loads(req.data)
-        self.assertEqual(body["model"], "gpt://b1gfolder/aliceai-llm")
+        self.assertEqual(body["model"], "gpt://b1gfolder/aliceai-llm-flash")
         self.assertEqual(body["messages"], MSGS)
 
     def test_yandex_full_model_uri_kept(self):

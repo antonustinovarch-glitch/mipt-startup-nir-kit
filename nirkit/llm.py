@@ -25,7 +25,7 @@ from pathlib import Path
 PROVIDERS = {
     "yandex": {
         "base": "https://ai.api.cloud.yandex.net/v1",
-        "model": "aliceai-llm",
+        "model": "aliceai-llm-flash",
         "env": ["YANDEX_API_KEY", "YANDEX_FOLDER_ID"],
         "doc": "https://aistudio.yandex.ru/ru/docs/ai-studio/concepts/generation/models",
     },

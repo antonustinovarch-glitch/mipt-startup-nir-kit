@@ -4,6 +4,13 @@
 
 - Команда `evidence`: пакет доказательств по репозиторию без кода — `evidence.json`, `evidence.md`, `MANIFEST.sha256`, по флагу `--bundle` — `repo.bundle`. Данные сервера GitHub и GitLab (пуши, CI, PR/MR, релизы), красные флаги, сверка авторов с `06_role.md`, флаги приватности `--no-paths` и `--no-messages`. Руководство — `docs/repo-evidence.md`.
 - В шаблон `06_role.md` добавлено поле «Пакет доказательств по репозиторию».
+- `START.md` и `prompts/start-chat.md`: инструкция без программирования и стартовый промпт для любого чата с ИИ.
+- Ключи LLM в связке ключей macOS: `scripts/nirkit-keychain.sh`, nirkit читает их сам.
+- `docs/yandex-setup.md`: пошаговое подключение Yandex AI Studio.
+- `review` пишет `stats.json`: модель, токены, время и ошибки по каждой проверке.
+- `docs/model-comparison.md`: сравнение 8 моделей Yandex на реальном проекте с ценой по детализации биллинга.
+- Модель по умолчанию для Yandex — `aliceai-llm-flash` (была `aliceai-llm`).
+- Исправлено: пустой ответ рассуждающей модели больше не роняет nirkit, а даёт понятную ошибку.
 
 ## 0.1.0 — 2026-12-14
 
