@@ -2,6 +2,7 @@
 
 ## Не выпущено
 
+- Правило «протокол — текстом, ноутбук — первоисточник результатов»: шаблоны `09_methodology.md` и `10_results.md`, `docs/hypothesis-guide.md`, P01, проверка `qg-measurement`.
 - Команда `evidence`: пакет доказательств по репозиторию без кода — `evidence.json`, `evidence.md`, `MANIFEST.sha256`, по флагу `--bundle` — `repo.bundle`. Данные сервера GitHub и GitLab (пуши, CI, PR/MR, релизы), красные флаги, сверка авторов с `06_role.md`, флаги приватности `--no-paths` и `--no-messages`. Руководство — `docs/repo-evidence.md`.
 - В шаблон `06_role.md` добавлено поле «Пакет доказательств по репозиторию».
 - `START.md` и `prompts/start-chat.md`: инструкция без программирования и стартовый промпт для любого чата с ИИ.
