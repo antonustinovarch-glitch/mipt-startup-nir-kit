@@ -87,7 +87,7 @@ python -m nirkit assist slide-text --provider yandex --input "Тест связ�
 
 ## Сколько стоит
 
-На реальном проекте полная проверка `review` стоила от ≈6 ₽ (`aliceai-llm-flash`) до ≈173 ₽ (`yandexgpt-5-pro`) — см. [model-comparison.md](model-comparison.md).
+На реальном проекте полная проверка `review` стоила от 6–30 ₽ (`aliceai-llm-flash`) до ≈173 ₽ (`yandexgpt-5-pro`) — см. [model-comparison.md](model-comparison.md).
 
 Оплата — за токены входа и выхода. Полная проверка `review` — 15 запросов, в каждом материалы проекта. После прогона nirkit пишет в `review/README.md` и `review/stats.json`, сколько токенов ушло; сверяйте с разделом **Биллинг** в консоли. Чтобы потратить меньше, проверяйте по одному промпту: `--only qg-hypothesis`.
 
