@@ -44,6 +44,8 @@ python -m nirkit assist slide-text --provider cloudru --model zai-org/GLM-5.1 --
 
 ## Yandex AI Studio
 
+Пошаговая инструкция для новичков — [yandex-setup.md](yandex-setup.md).
+
 Провайдер `yandex`. OpenAI-совместимый API.
 
 - Адрес: `https://ai.api.cloud.yandex.net/v1`
@@ -69,7 +71,7 @@ python -m nirkit assist slide-text --provider cloudru --model zai-org/GLM-5.1 --
 | `yandexgpt-5.1` | 32 тыс. |
 | `yandexgpt-5-pro` | 32 тыс. |
 | `glm-5.4` | 256 тыс. |
-| `deepseek-v4.1-flash` | 1 млн, временно ограничен 524 288 |
+| `deepseek-v4.1-flash` | 1 млн, временно ограничен 524 288. **Не рекомендуется** — см. ниже |
 | `qwen3.6-35b-a3b` | 256 тыс. |
 
 Документация: https://aistudio.yandex.ru/ru/docs/ai-studio/concepts/generation/models
@@ -176,7 +178,10 @@ python -m nirkit prompt qg-hypothesis my-project --out p.txt
 
 ## Какую модель выбрать
 
-- Для `review` с промптами, которые читают все файлы (`qg-claims`, `qg-economics`), нужен длинный контекст: `deepseek-v4.1-flash`, `glm-5.4`, модели Qwen. Контекста 32 тыс. токенов у YandexGPT может не хватить.
+Сравнение моделей Yandex по качеству и цене на реальном проекте — [model-comparison.md](model-comparison.md). Коротко: `aliceai-llm-flash` для регулярной самопроверки (≈6 ₽ за полную проверку), `aliceai-llm` перед защитой.
+
+- Для `review` с промптами, которые читают все файлы (`qg-claims`, `qg-economics`), нужен длинный контекст: `aliceai-llm`. Контекста 32 тыс. токенов у YandexGPT может не хватить.
+- **Рассуждающие модели `deepseek-v4.1-flash`, `qwen3.6-35b-a3b`, `glm-5.4` не используйте.** На прогоне 16.12.2026 по реальному проекту они тратили лимит ответа на рассуждения и чаще всего возвращали пустой ответ (DeepSeek — 9 пустых из 15, Qwen — 13, GLM — 12), а токены списывались, причём в 1,5 раза больше, чем у моделей Яндекса. На проектах с большим объёмом первички они не справляются. Алиса и YandexGPT прошли все 15 проверок.
 - Для коротких помощников (`slide-text`, `hypothesis-builder`) подойдёт любая модель.
 - Если материалы чувствительные — локальная модель через провайдер `openai` или внутренние модели Cloud.ru.
 

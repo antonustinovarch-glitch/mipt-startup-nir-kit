@@ -1,6 +1,7 @@
 """Командная строка: python -m nirkit <команда>."""
 import argparse
 import datetime as dt
+import json
 import re
 import shutil
 import sys
@@ -94,6 +95,7 @@ def cmd_review(a):
     stamp = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     summary = [f"# Разбор ИИ: {Path(a.dir).name}", "", f"{stamp}, провайдер {a.provider}, модель {a.model or 'по умолчанию'}.",
                "Ответы модели — подсказка для самопроверки, а не оценка комиссии. Перепроверяйте каждое утверждение.", ""]
+    stats = []
     for pid in ids:
         p = ps.get(pid)
         if not p:
@@ -105,12 +107,24 @@ def cmd_review(a):
         except llm.LLMError as e:
             print(f"   ошибка: {e}")
             summary.append(f"- {pid}: ошибка — {e}")
+            stats.append({"prompt": pid, **llm.LAST_STATS, "error": str(e)[:300]})
             continue
+        stats.append({"prompt": pid, **llm.LAST_STATS, "output_chars": len(text),
+                      "has_verdict": bool(re.search(r"(?im)^\**\s*итог", text))})
+        print(f"   {llm.LAST_STATS.get('total_tokens')} токенов, {llm.LAST_STATS.get('seconds')} с", flush=True)
         (out / f"{pid}.md").write_text(f"# {p.get('title', pid)}\n\n{text}\n", encoding="utf-8")
         verdict = re.search(r"(?im)^\**\s*итог\s*\**\s*[:—-]\s*(.+)$", text)
         summary.append(f"- [{p.get('title', pid)}]({pid}.md) — {verdict.group(1).strip() if verdict else 'см. файл'}")
+    tot = lambda k: sum(r.get(k) or 0 for r in stats)
+    summary += ["", "## Статистика", "",
+                f"Проверок: {len(stats)}, ошибок: {sum('error' in r for r in stats)}, "
+                f"токенов: {tot('prompt_tokens')} на входе + {tot('completion_tokens')} на выходе = {tot('total_tokens')}, "
+                f"время: {round(tot('seconds'), 1)} с. Подробно — stats.json."]
+    (out / "stats.json").write_text(json.dumps({"date": stamp, "project": Path(a.dir).name, "provider": a.provider,
+                                                "model": a.model, "runs": stats}, ensure_ascii=False, indent=1),
+                                    encoding="utf-8")
     (out / "README.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
-    print(f"Готово: {out / 'README.md'}")
+    print(f"Готово: {out / 'README.md'}; токенов всего {tot('total_tokens')}")
     return 0
 
 

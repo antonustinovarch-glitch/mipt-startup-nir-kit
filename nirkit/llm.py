@@ -55,6 +55,10 @@ class LLMError(RuntimeError):
     pass
 
 
+# Статистика последнего вызова chat(): модель, токены, время. Нужна для сравнения моделей.
+LAST_STATS = {}
+
+
 KEYCHAIN_SERVICE = "nirkit"
 KEYCHAIN_VARS = [
     "YANDEX_API_KEY", "YANDEX_FOLDER_ID",
@@ -186,10 +190,24 @@ def chat(messages, provider="yandex", model=None, temperature=0.2, max_tokens=40
             headers["Authorization"] = f"Bearer {os.environ['NIRKIT_API_KEY']}"
 
     payload = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+    LAST_STATS.clear()
+    LAST_STATS.update(provider=provider, model=model.split("/", 3)[-1] if model.startswith("gpt://") else model,
+                      input_chars=sum(len(m.get("content", "")) for m in messages))
+    t0 = time.monotonic()
     resp = _post(f"{base}/chat/completions", headers, payload, ctx)
+    usage = resp.get("usage") or {} if isinstance(resp, dict) else {}
+    LAST_STATS.update(seconds=round(time.monotonic() - t0, 1),
+                      prompt_tokens=usage.get("prompt_tokens"),
+                      completion_tokens=usage.get("completion_tokens"),
+                      total_tokens=usage.get("total_tokens"),
+                      finish_reason=(resp.get("choices") or [{}])[0].get("finish_reason") if isinstance(resp, dict) else None)
     try:
         text = resp["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError):
         raise LLMError(f"Неожиданный ответ: {json.dumps(resp, ensure_ascii=False)[:400]}") from None
-    return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()
+    if not text:
+        raise LLMError(f"Пустой ответ модели (finish_reason={LAST_STATS.get('finish_reason')}). "
+                       "Рассуждающей модели может не хватить max_tokens на ответ.")
+    return text
 

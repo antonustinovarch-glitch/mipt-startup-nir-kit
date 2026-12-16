@@ -128,7 +128,9 @@ python -m nirkit build my-project --deck personal
 2. Создайте **сервисный аккаунт** с ролью `ai.languageModels.user` и выпустите для него **API-ключ**.
 3. Скопируйте **идентификатор каталога** (folder_id): он виден на главной странице каталога в консоли.
 
-Через Yandex доступны не только YandexGPT и Алиса, но и Qwen, DeepSeek и GLM. Подробно — в [docs/llm-setup.md](docs/llm-setup.md).
+Через Yandex доступны не только YandexGPT и Алиса, но и Qwen, DeepSeek и GLM. **Пошагово, что где взять и куда ввести — [docs/yandex-setup.md](docs/yandex-setup.md).** Важно: нужен **секретный ключ** (`AQVN…`), а не идентификатор ключа (`aje…`).
+
+На macOS ключ можно не класть в `.env`, а записать в связку ключей: `scripts/nirkit-keychain.sh set yandex`.
 
 ### Впишите ключ
 
@@ -211,4 +213,4 @@ python -m nirkit evidence путь/к/вашему/репозиторию --dead
 | `Ошибка TLS` у GigaChat | Не указан сертификат Минцифры: проверьте `GIGACHAT_CA_BUNDLE` в `.env` и путь к файлу. |
 | `HTTP 401` или `HTTP 403` | Неверный ключ или у сервисного аккаунта Yandex нет роли `ai.languageModels.user`. |
 | `Не заданы переменные …` | Нет файла `.env` или в нём пусто. Запускайте команду из той папки, где лежит `.env`. |
-| Ответ ИИ обрезан или «слишком длинный запрос» | Выберите модель с длинным контекстом (`--model deepseek-v4.1-flash` у Yandex) или проверяйте по одному промпту: `--only qg-economics`. |
+| Ответ ИИ обрезан или «слишком длинный запрос» | Выберите модель с длинным контекстом (`--model aliceai-llm` у Yandex) или проверяйте по одному промпту: `--only qg-economics`. |
