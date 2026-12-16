@@ -16,6 +16,19 @@ nirkit читает `.env` из текущей папки, то есть из т
 
 Не коммитьте `.env`. Если вы держите его рядом с материалами проекта, `check` сообщит о нём как о секрете (P18).
 
+### Ключи в связке ключей macOS (вместо .env)
+
+На macOS ключи можно не хранить в файле. Скрипт спросит их скрыто и запишет в Keychain, nirkit прочитает их сам:
+
+```bash
+scripts/nirkit-keychain.sh set yandex     # YANDEX_API_KEY и YANDEX_FOLDER_ID
+scripts/nirkit-keychain.sh set gigachat   # GIGACHAT_AUTH_KEY
+scripts/nirkit-keychain.sh list           # что записано, без значений
+scripts/nirkit-keychain.sh delete yandex  # удалить
+```
+
+Порядок: переменная окружения → `.env` → связка ключей. Пустая строка в `.env` не мешает ключу из связки.
+
 Проверьте настройку:
 
 ```bash

@@ -6,12 +6,15 @@
   cloudru  — Cloud.ru Evolution Foundation Models: Qwen, DeepSeek, GLM, Kimi, GigaChat
   openai   — любой OpenAI-совместимый сервер (локальный Ollama, LM Studio, vLLM)
 
-Настройка — переменные окружения или файл .env в текущей папке (см. .env.example).
+Настройка — переменные окружения, файл .env в текущей папке (см. .env.example)
+или связка ключей macOS (scripts/nirkit-keychain.sh, сервис «nirkit»).
 """
 import json
 import os
 import re
 import ssl
+import subprocess
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -52,13 +55,43 @@ class LLMError(RuntimeError):
     pass
 
 
-def load_dotenv(path=".env"):
-    p = Path(path)
-    if not p.exists():
+KEYCHAIN_SERVICE = "nirkit"
+KEYCHAIN_VARS = [
+    "YANDEX_API_KEY", "YANDEX_FOLDER_ID",
+    "GIGACHAT_AUTH_KEY", "CLOUDRU_API_KEY", "NIRKIT_API_KEY",
+]
+
+
+def load_keychain(names=KEYCHAIN_VARS):
+    """Подставляет незаданные переменные из связки ключей macOS. Значения не выводятся."""
+    if sys.platform != "darwin":
         return
+    for name in names:
+        if os.environ.get(name):
+            continue
+        try:
+            r = subprocess.run(
+                ["security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", name, "-w"],
+                capture_output=True, text=True, timeout=10,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return
+        if r.returncode == 0 and r.stdout.strip():
+            os.environ[name] = r.stdout.strip()
+
+
+def load_dotenv(path=".env"):
+    """Читает .env, затем добирает незаданное из связки ключей macOS."""
+    p = Path(path)
+    if p.exists():
+        _read_dotenv(p)
+    load_keychain()
+
+
+def _read_dotenv(p):
     for line in p.read_text(encoding="utf-8").splitlines():
         m = re.match(r"^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$", line)
-        if m and m.group(1) not in os.environ:
+        if m and not os.environ.get(m.group(1)) and m.group(2).strip("'\""):
             os.environ[m.group(1)] = m.group(2).strip("'\"")
 
 

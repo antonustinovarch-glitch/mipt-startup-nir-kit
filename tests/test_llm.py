@@ -112,3 +112,18 @@ class LlmTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KeychainTest(unittest.TestCase):
+    def test_keychain_fills_only_missing(self):
+        from unittest import mock
+        from nirkit import llm
+        fake = mock.Mock(returncode=0, stdout="secret-x\n")
+        with mock.patch.dict(os.environ, {"YANDEX_FOLDER_ID": "keep"}, clear=False), \
+             mock.patch.object(llm.sys, "platform", "darwin"), \
+             mock.patch.object(llm.subprocess, "run", return_value=fake) as run:
+            os.environ.pop("YANDEX_API_KEY", None)
+            llm.load_keychain(["YANDEX_API_KEY", "YANDEX_FOLDER_ID"])
+            self.assertEqual(os.environ["YANDEX_API_KEY"], "secret-x")
+            self.assertEqual(os.environ["YANDEX_FOLDER_ID"], "keep")
+            self.assertEqual(run.call_count, 1)
