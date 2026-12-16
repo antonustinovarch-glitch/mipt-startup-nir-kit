@@ -55,3 +55,20 @@ class PromptsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MaxCharsTest(unittest.TestCase):
+    def test_truncation_reports_dropped_files(self):
+        import io, tempfile, contextlib
+        from pathlib import Path
+        from nirkit import prompts
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "00_a.md").write_text("а" * 500, encoding="utf-8")
+            Path(d, "05_economics.md").write_text("б" * 500, encoding="utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                text = prompts.materials(d, ["*"], max_chars=600)
+            self.assertIn("не попали", text)
+            self.assertIn("05_economics.md", err.getvalue())
+            full = prompts.materials(d, ["*"], max_chars=5000)
+            self.assertIn("ФАЙЛ: 05_economics.md", full)

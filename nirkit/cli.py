@@ -69,7 +69,14 @@ def _read_input(a, prompt=None):
     return ""
 
 
+def _apply_max_chars(a):
+    if getattr(a, "max_chars", None):
+        import os
+        os.environ["NIRKIT_MAX_CHARS"] = str(a.max_chars)
+
+
 def cmd_prompt(a):
+    _apply_max_chars(a)
     p = _pick(a.id)
     msgs = prompts.build_messages(p, project=a.dir, user_input=_read_input(a, p), extra_files=a.extra or ())
     text = prompts.as_paste(msgs)
@@ -82,6 +89,7 @@ def cmd_prompt(a):
 
 
 def _run(p, a, project=None, user_input=None):
+    _apply_max_chars(a)
     msgs = prompts.build_messages(p, project=project, user_input=user_input, extra_files=a.extra or ())
     return llm.chat(msgs, provider=a.provider, model=a.model)
 
@@ -249,6 +257,7 @@ def main(argv=None):
         s.add_argument("--provider", default="yandex", choices=list(llm.PROVIDERS))
         s.add_argument("--model")
         s.add_argument("--extra", nargs="*", help="дополнительные файлы: расшифровки, текст питча")
+        s.add_argument("--max-chars", type=int, help="лимит материалов в символах (по умолчанию 200000)")
 
     s = sub.add_parser("prompt", help="собрать промпт для вставки в чат (без API)")
     s.add_argument("id")
@@ -256,6 +265,7 @@ def main(argv=None):
     s.add_argument("--input", help="текст или файл для помощника")
     s.add_argument("--extra", nargs="*")
     s.add_argument("--out")
+    s.add_argument("--max-chars", type=int, help="лимит материалов в символах (по умолчанию 200000)")
     s.set_defaults(fn=cmd_prompt)
 
     s = sub.add_parser("review", help="прогнать проверки-промпты через LLM")

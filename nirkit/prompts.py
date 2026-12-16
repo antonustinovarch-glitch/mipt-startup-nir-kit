@@ -1,5 +1,7 @@
 """Загрузка промптов из prompts/ и сборка запроса с материалами проекта."""
 import re
+import sys
+import os
 from pathlib import Path
 
 from .secrets import PATTERNS
@@ -47,7 +49,12 @@ def redact(text):
     return "\n".join(lines)
 
 
-def materials(project, files, max_chars=60000):
+DEFAULT_MAX_CHARS = 200000  # ≈50 тыс. токенов: помещается в контекст Алисы (65 тыс.)
+
+
+def materials(project, files, max_chars=None):
+    if max_chars is None:
+        max_chars = int(os.environ.get("NIRKIT_MAX_CHARS") or DEFAULT_MAX_CHARS)
     project = Path(project)
     parts = []
     names = files if files and files != ["*"] else [
@@ -55,12 +62,23 @@ def materials(project, files, max_chars=60000):
     for name in names:
         hits = sorted(project.glob(name))
         for p in hits:
-            parts.append(f"===== ФАЙЛ: {p.name} =====\n{redact(p.read_text(encoding='utf-8'))}")
+            parts.append((p.name, f"===== ФАЙЛ: {p.name} =====\n{redact(p.read_text(encoding='utf-8'))}"))
         if not hits:
-            parts.append(f"===== ФАЙЛ: {name} =====\n[файл отсутствует]")
-    text = "\n\n".join(parts)
+            parts.append((name, f"===== ФАЙЛ: {name} =====\n[файл отсутствует]"))
+    text = "\n\n".join(t for _, t in parts)
     if len(text) > max_chars:
-        text = text[:max_chars] + "\n\n[материалы обрезаны по длине]"
+        kept, size = [], 0
+        for name, t in parts:
+            size += len(t) + 2
+            if size > max_chars:
+                break
+            kept.append(name)
+        dropped = [n for n, _ in parts if n not in kept]
+        cut = next((n for n in dropped), None)
+        print(f"внимание: материалы ({len(text)} симв.) длиннее лимита {max_chars}; "
+              f"обрезан {cut}, не попали: {', '.join(dropped[1:]) or '—'}. "
+              "Сократите файлы или увеличьте лимит: --max-chars / NIRKIT_MAX_CHARS", file=sys.stderr)
+        text = text[:max_chars] + f"\n\n[материалы обрезаны по длине: не попали {', '.join(dropped)}]"
     return text
 
 
