@@ -35,12 +35,14 @@ cmd_set() {
     read -r -s -p "$name: " value; echo
     value="${value//[[:space:]]/}"
     [[ -n "$value" ]] || { echo "  пусто — пропускаю $name"; continue; }
-    # -U обновляет существующую запись. Значение передаётся через stdin интерактивного
-    # режима security, а не аргументом, поэтому не видно в списке процессов.
+    # Команда передаётся через stdin в интерактивный режим security (-i),
+    # поэтому ключ не виден в списке процессов и security не спрашивает пароль повторно.
     security delete-generic-password -s "$SERVICE" -a "$name" >/dev/null 2>&1 || true
-    printf '%s\n%s\n' "$value" "$value" | security add-generic-password -s "$SERVICE" -a "$name" \
-      -l "nirkit $name" -T /usr/bin/security -w >/dev/null 2>&1 \
-      || { echo "  не удалось записать $name" >&2; exit 1; }
+    local esc="${value//\\/\\\\}"; esc="${esc//\"/\\\"}"
+    printf 'add-generic-password -U -s "%s" -a "%s" -l "nirkit %s" -T /usr/bin/security -w "%s"\n' \
+      "$SERVICE" "$name" "$name" "$esc" | security -i >/dev/null 2>&1
+    exists "$name" || { echo "  не удалось записать $name" >&2; exit 1; }
+    unset esc
     unset value
     echo "  $name записан (длина скрыта)"
   done
